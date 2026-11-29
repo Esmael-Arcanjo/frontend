@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Bell,
@@ -37,6 +37,7 @@ import {
 import { errMsg } from "@/shared/api/client";
 import { useAuth } from "@/shared/auth/AuthContext";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/components/States";
+import { PRODUCT_PRELOADERS } from "@/shared/product/productRegistry";
 import { mySubscriptions } from "../services/billing";
 import { Logo } from "../components/Logo";
 
@@ -131,15 +132,22 @@ export default function AccountPage() {
       nextParams.set("organization_id", subscription.organization_id);
       nextParams.delete("page");
     }
-    setSearchParams(nextParams, { replace: true });
+    startTransition(() => setSearchParams(nextParams, { replace: true }));
   }, [searchParams, setSearchParams]);
   const setSelectedPagePath = (path: string) => {
     const nextParams = new URLSearchParams(searchParams);
     if (path) nextParams.set("page", path);
     else nextParams.delete("page");
-    setSearchParams(nextParams, { replace: true });
+    startTransition(() => setSearchParams(nextParams, { replace: true }));
   };
   const prefetchProduct = (slug: string) => {
+    const basePath = `/${slug}`;
+    const preload = Object.entries(PRODUCT_PRELOADERS).find(([path]) => path === basePath)?.[1];
+    if (preload) {
+      void preload().catch((error: unknown) => {
+        console.error(`Failed to preload product: ${basePath}`, error);
+      });
+    }
     productFrameRef.current?.contentWindow?.postMessage(
       { type: "LEAMSE_PRODUCT_PREFETCH", path: `/${slug}` },
       window.location.origin,
@@ -244,7 +252,10 @@ export default function AccountPage() {
               return (
                 <DropdownMenuItem
                   key={`${subscription.product_key}-${subscription.organization_id}`}
-                  onSelect={() => selectProduct(subscription)}
+                  onSelect={() => {
+                    prefetchProduct(subscription.slug);
+                    selectProduct(subscription);
+                  }}
                   onPointerMove={() => prefetchProduct(subscription.slug)}
                   onFocus={() => prefetchProduct(subscription.slug)}
                   className="flex h-auto min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg px-2 py-3 text-center focus:bg-muted focus:text-foreground data-[highlighted]:bg-muted data-[highlighted]:text-foreground"

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { LinkBioSidebar } from "../components/LinkBioSidebar";
 import { LinkBioHeader } from "../components/LinkBioHeader";
+import { PageSwitcher } from "../components/PageSwitcher";
 
 export const LinkBioLayout = () => {
   const [open, setOpen] = useState(false);
@@ -16,7 +17,10 @@ export const LinkBioLayout = () => {
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <LinkBioHeader onMenu={() => setOpen(true)} />
-        <main className="w-full flex-1 p-4 sm:p-6 lg:p-8" data-testid="link-bio-main"><Outlet /></main>
+        <main className="w-full flex-1 p-4 sm:p-6 lg:p-8" data-testid="link-bio-main">
+          <div className="mb-4 flex justify-start"><PageSwitcher /></div>
+          <Outlet />
+        </main>
       </div>
     </div>
   );

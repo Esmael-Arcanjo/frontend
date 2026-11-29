@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { errMsg } from "@/shared/api/client";
-import { bioClient } from "../services/bioApi";
+import { bioClient, bioPageKey } from "../services/bioApi";
 import { useLinkBioContext } from "./useLinkBioContext";
 
 export const useBioApi = () => {
   const { organization_id } = useLinkBioContext();
-  return useMemo(() => bioClient(organization_id), [organization_id]);
+  const { search } = useLocation();
+  const selectedPage = new URLSearchParams(search).get("bio_page")
+    || localStorage.getItem(bioPageKey(organization_id))
+    || "";
+  return useMemo(() => bioClient(organization_id, selectedPage), [organization_id, selectedPage]);
 };
 
 export const useLoad = <T,>(loader: () => Promise<T>) => {

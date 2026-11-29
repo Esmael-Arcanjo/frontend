@@ -3,7 +3,6 @@ import { useAuth } from "@/shared/auth/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./Logo";
 import { ProductsMenu } from "./nav/ProductsMenu";
-import { SegmentsMenu } from "./nav/SegmentsMenu";
 import { SecurityMenu } from "./nav/SecurityMenu";
 import { CompanyMenu } from "./nav/CompanyMenu";
 
@@ -14,7 +13,7 @@ export const PublicHeader = () => {
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Logo />
         <nav className="hidden items-center gap-1 md:flex" data-testid="public-nav">
-          <ProductsMenu /><SegmentsMenu /><SecurityMenu /><CompanyMenu />
+          <ProductsMenu /><SecurityMenu /><CompanyMenu />
         </nav>
         <div className="flex items-center gap-2">
           {user ? (
@@ -25,8 +24,7 @@ export const PublicHeader = () => {
             </Button>
           ) : (
             <>
-              <Button asChild variant="ghost" size="sm" className="text-foreground hover:bg-black/5 hover:text-foreground"><Link to="/entrar" data-testid="nav-login">Entrar</Link></Button>
-              <Button asChild size="sm" className="rounded-md bg-accent text-accent-foreground hover:bg-accent/90"><Link to="/precos" data-testid="nav-contact">Planos</Link></Button>
+              <Button asChild size="sm" className="rounded-md bg-accent text-accent-foreground hover:bg-accent/90"><Link to="/Entrar" data-testid="nav-login">Entrar</Link></Button>
             </>
           )}
         </div>

@@ -35,19 +35,11 @@ const ICONS: Record<string, LucideIcon> = {
 const GROUPS: { title: string; keys: string[]; col: number }[] = [
   {
     title: "Vendas e presença digital",
-    keys: ["link_bio", "crm", "marketing", "chatbot"],
+    keys: ["link_bio", "crm"],
     col: 0,
   },
-  {
-    title: "Gestão da empresa",
-    keys: ["erp", "rh", "assinatura_docs", "recebimento"],
-    col: 1,
-  },
-  {
-    title: "APIs para desenvolvedores",
-    keys: ["email_api", "payments_api", "marketplace"],
-    col: 1,
-  },
+
+  
 ];
 
 const toColumns = (products: Product[]): MenuGroup[][] => {

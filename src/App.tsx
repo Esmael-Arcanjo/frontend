@@ -20,83 +20,28 @@ import SegmentPage from "@/website/pages/SegmentPage";
 import SecurityPage from "@/website/pages/SecurityPage";
 import CompanyPage from "@/website/pages/CompanyPage";
 import PricingPage from "@/website/pages/PricingPage";
-import ContactPage from "@/website/pages/ContactPage";
 import TermsPage from "@/website/pages/TermsPage";
 import PrivacyPage from "@/website/pages/PrivacyPage";
 import { CookieConsent } from "@/website/components/CookieConsent";
 import { VirtualAssistant } from "@/website/components/VirtualAssistant";
 import { preloadProductAccess } from "@/shared/product/ProductAccessGuard";
+import { PRODUCT_BASE_PATHS, PRODUCT_KEYS, PRODUCT_PRELOADERS } from "@/shared/product/productRegistry";
 
-// Each product dashboard is an independent bundle (code-split) mounted on its own address.
-const loadCrmApp = () => import("@/products/crm/CrmApp");
-const loadErpApp = () => import("@/products/erp/ErpApp");
-const loadEmailApiApp = () => import("@/products/email_api/EmailApiApp");
-const loadPaymentsApiApp = () => import("@/products/payments_api/PaymentsApiApp");
-const loadMarketplaceApp = () => import("@/products/marketplace/MarketplaceApp");
-const loadRecebimentoApp = () => import("@/products/recebimento/RecebimentoApp");
-const loadMarketingApp = () => import("@/products/marketing/MarketingApp");
-const loadChatbotApp = () => import("@/products/chatbot/ChatbotApp");
-const loadLinkBioApp = () => import("@/products/link_bio/LinkBioApp");
-const loadAssinaturaDocsApp = () => import("@/products/assinatura_docs/AssinaturaDocsApp");
-const loadRhApp = () => import("@/products/rh/RhApp");
-
-const CrmApp = lazy(loadCrmApp);
+const CrmApp = lazy(PRODUCT_PRELOADERS["/crm"]);
 const AdminApp = lazy(() => import("@/admin/AdminApp"));
 const SupportAgentApp = lazy(() => import("@/support/SupportAgentApp"));
-const ErpApp = lazy(loadErpApp);
-const EmailApiApp = lazy(loadEmailApiApp);
-const PaymentsApiApp = lazy(loadPaymentsApiApp);
-const MarketplaceApp = lazy(loadMarketplaceApp);
-const RecebimentoApp = lazy(loadRecebimentoApp);
-const MarketingApp = lazy(loadMarketingApp);
-const ChatbotApp = lazy(loadChatbotApp);
-const LinkBioApp = lazy(loadLinkBioApp);
-const AssinaturaDocsApp = lazy(loadAssinaturaDocsApp);
-const RhApp = lazy(loadRhApp);
+const ErpApp = lazy(PRODUCT_PRELOADERS["/erp"]);
+const EmailApiApp = lazy(PRODUCT_PRELOADERS["/email-api"]);
+const PaymentsApiApp = lazy(PRODUCT_PRELOADERS["/payments-api"]);
+const MarketplaceApp = lazy(PRODUCT_PRELOADERS["/marketplace"]);
+const RecebimentoApp = lazy(PRODUCT_PRELOADERS["/recebimento"]);
+const MarketingApp = lazy(PRODUCT_PRELOADERS["/marketing"]);
+const ChatbotApp = lazy(PRODUCT_PRELOADERS["/chatbot"]);
+const LinkBioApp = lazy(PRODUCT_PRELOADERS["/link-bio"]);
+const AssinaturaDocsApp = lazy(PRODUCT_PRELOADERS["/assinatura-documentos"]);
+const RhApp = lazy(PRODUCT_PRELOADERS["/rh"]);
 const PublicBioPage = lazy(() => import("@/products/link_bio/public/PublicBioPage"));
 const ChatWidgetPage = lazy(() => import("@/products/chatbot/public/ChatWidgetPage"));
-
-const PRODUCT_BASE_PATHS = [
-  "/crm",
-  "/erp",
-  "/email-api",
-  "/payments-api",
-  "/marketplace",
-  "/recebimento",
-  "/marketing",
-  "/chatbot",
-  "/link-bio",
-  "/assinatura-documentos",
-  "/rh",
-];
-
-const PRODUCT_PRELOADERS: Record<string, () => Promise<unknown>> = {
-  "/crm": loadCrmApp,
-  "/erp": loadErpApp,
-  "/email-api": loadEmailApiApp,
-  "/payments-api": loadPaymentsApiApp,
-  "/marketplace": loadMarketplaceApp,
-  "/recebimento": loadRecebimentoApp,
-  "/marketing": loadMarketingApp,
-  "/chatbot": loadChatbotApp,
-  "/link-bio": loadLinkBioApp,
-  "/assinatura-documentos": loadAssinaturaDocsApp,
-  "/rh": loadRhApp,
-};
-
-const PRODUCT_KEYS: Record<string, string> = {
-  "/crm": "crm",
-  "/erp": "erp",
-  "/email-api": "email_api",
-  "/payments-api": "payments_api",
-  "/marketplace": "marketplace",
-  "/recebimento": "recebimento",
-  "/marketing": "marketing",
-  "/chatbot": "chatbot",
-  "/link-bio": "link_bio",
-  "/assinatura-documentos": "assinatura_docs",
-  "/rh": "rh",
-};
 
 const ProductFrameNavigation = () => {
   const navigate = useNavigate();
@@ -181,7 +126,6 @@ export default function App() {
             <Route path="/seguranca/:topic" element={<SecurityPage />} />
             <Route path="/empresas" element={<CompanyPage />} />
             <Route path="/empresas/:topic" element={<CompanyPage />} />
-            <Route path="/contato" element={<ContactPage />} />
             <Route path="/precos" element={<PricingPage />} />
             <Route path="/termos" element={<TermsPage />} />
             <Route path="/termos/:topic" element={<TermsPage />} />

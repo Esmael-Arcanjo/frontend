@@ -4,7 +4,6 @@ import { useAuth } from "@/shared/auth/AuthContext";
 import { UserMenu } from "@/shared/components/UserMenu";
 import { useLinkBioContext } from "../hooks/useLinkBioContext";
 import { BASE_PATH } from "../utils/constants";
-import { PageSwitcher } from "./PageSwitcher";
 
 export const LinkBioHeader = ({ onMenu }: { onMenu: () => void }) => {
   const { user } = useAuth();
@@ -20,7 +19,6 @@ export const LinkBioHeader = ({ onMenu }: { onMenu: () => void }) => {
         <span className="shrink-0 rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-white" style={{ background: "#6D28D9" }} data-testid="header-segment">{ctx.segment_name}</span>
         <span className="hidden min-w-0 max-w-[40vw] truncate text-xs text-muted-foreground sm:inline sm:text-sm" data-testid="header-organization"><span className="hidden sm:inline">EMPRESA: </span><b className="text-foreground">{ctx.organization_name}</b></span>
       </div>
-      <PageSwitcher />
       <UserMenu basePath={BASE_PATH} name={user?.name || ""} email={user?.email || ""} organization={ctx.organization_name} onExit={onExit} />
     </header>
   );

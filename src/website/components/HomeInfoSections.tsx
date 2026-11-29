@@ -51,7 +51,6 @@ export const InfoSections = () => {
         <div className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6">
           <Heading kicker="Plataforma LEAMSE" title="Soluções para cada área do seu negócio" text="Tudo que sua empresa precisa para vender, gerir e integrar, em ferramentas independentes." />
           <Grid items={AREAS} testId="home-areas-grid" />
-          <Button asChild className="mt-8 rounded-full"><Link to="/precos" data-testid="home-areas-pricing">Ver planos e preços <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
         </div>
       </section>
       <section className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6" data-testid="home-values">
@@ -67,9 +66,7 @@ export const InfoSections = () => {
               {STEPS.map((s, i) => <li key={s} className="flex items-center gap-4"><span className="grid h-8 w-8 place-items-center rounded-full bg-secondary font-mono text-xs text-secondary-foreground">{i + 1}</span><span className="text-sm font-medium">{s}</span></li>)}
             </ol>
           </div>
-          <div className="grid grid-cols-2 gap-3 self-center" data-testid="home-segments">
-            {segments.map((s) => <Link key={s.key} to={`/segmentos/${s.key}`} className="rounded-xl bg-white/10 px-5 py-4 font-display font-bold transition-colors hover:bg-white/20" data-testid={`home-segment-${s.key}`}>{s.name}</Link>)}
-          </div>
+         
         </div>
       </section>
       <section className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6" data-testid="home-security">

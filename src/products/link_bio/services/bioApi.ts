@@ -4,10 +4,10 @@ const B = "/api/v1/link_bio";
 
 export const bioPageKey = (orgId: string) => `leamse_bio_page_${orgId}`;
 
-export const bioClient = (orgId: string) => {
+export const bioClient = (orgId: string, selectedPageId = "") => {
   const http = productApi(orgId);
   http.interceptors.request.use((config) => {
-    const pageId = localStorage.getItem(bioPageKey(orgId));
+    const pageId = selectedPageId || localStorage.getItem(bioPageKey(orgId));
     if (pageId) config.headers.set("X-Bio-Page", pageId);
     return config;
   });
