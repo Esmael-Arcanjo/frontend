@@ -6,6 +6,7 @@ import {
   Bot,
   CreditCard,
   FileSignature,
+  Grid3X3,
   HelpCircle,
   Link2,
   LogOut,
@@ -148,6 +149,11 @@ export default function AccountPage() {
     else nextParams.delete("page");
     setSearchParams(nextParams, { replace: true });
   };
+  const exitProfile = () => selectProduct(null);
+  const logoutFromAccount = async () => {
+    await logout();
+    navigate("/entrar");
+  };
   const sendProductNavigation = useCallback(() => {
     if (!selectedProduct) return;
     productFrameRef.current?.contentWindow?.postMessage(
@@ -201,46 +207,101 @@ export default function AccountPage() {
   return (
     <div className="min-h-screen w-full bg-background">
       <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-2 border-b border-border bg-background/95 px-3 backdrop-blur-xl sm:gap-4 sm:px-6" data-testid="account-header">
-        <Logo />
-        <div className="flex min-w-0 flex-1 items-center justify-center gap-2 px-1 sm:px-2">
+        <Logo linked={false} />
+        <div className="flex min-w-0 flex-1 items-center justify-start gap-2 px-1 sm:px-2">
           {selectedProduct && (
             <div className="hidden min-w-0 items-center gap-3 lg:flex" data-testid="account-selected-product-context">
-              <span className="inline-flex h-8 shrink-0 items-center rounded-md bg-primary px-2.5 text-[11px] font-bold uppercase tracking-widest text-primary-foreground">{selectedProduct.segment_name}</span>
+              <span className="inline-flex h-8 shrink-0 items-center rounded-md bg-primary px-2.5 text-xs font-semibold text-primary-foreground">{selectedProduct.segment_name}</span>
               <span className="max-w-40 truncate text-sm text-muted-foreground">EMPRESA: <b className="text-foreground">{selectedProduct.organization_name}</b></span>
             </div>
           )}
-          {!user.email_verified && (
-            <div title="Confirme seu e-mail" className="flex h-8 w-8 shrink-0 items-center justify-center gap-2 rounded-md border border-warning/40 bg-warning/10 px-1 text-xs sm:w-auto sm:px-2.5" data-testid="account-email-verification-header">
-              <MailWarning className="h-4 w-4 shrink-0" />
-              <span className="hidden truncate sm:inline">Confirme seu e-mail{selectedProduct ? "" : `: ${user.email}`}</span>
-            </div>
-          )}
         </div>
+        {!user.email_verified && (
+          <div title="Confirme seu e-mail" className="absolute left-1/2 top-1/2 z-10 flex h-8 w-8 max-w-[min(70vw,24rem)] -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-2 rounded-md border border-warning/40 bg-warning/10 px-1 text-xs sm:w-auto sm:px-2.5" data-testid="account-email-verification-header">
+            <MailWarning className="h-4 w-4 shrink-0" />
+            <span className="hidden truncate sm:inline">Confirme seu e-mail{selectedProduct ? "" : `: ${user.email}`}</span>
+          </div>
+        )}
         <div className="flex shrink-0 items-center gap-1 sm:gap-3">
-          <Button asChild size="sm" className="h-8 rounded-md" data-testid="account-add-product">
-            <Link to="/precos"><Plus className="h-4 w-4" /><span className="hidden sm:inline">Assinar mais</span><span className="sm:hidden">Assinar</span></Link>
-          </Button>
           {user.is_admin && <Button asChild variant="ghost" size="sm" className="hidden rounded-md sm:inline-flex"><Link to="/admin" data-testid="account-admin-header">Painel admin</Link></Button>}
-          <span className="hidden max-w-[24vw] truncate text-xs font-semibold sm:inline sm:max-w-none sm:text-sm" data-testid="account-header-name">{headerName}</span>
+          {selectedProduct && (
+            <>
+              <span className="hidden max-w-[24vw] truncate text-xs font-semibold sm:inline sm:max-w-none sm:text-sm" data-testid="account-header-name">{headerName}</span>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button type="button" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-foreground font-display text-sm font-bold text-background" aria-label="Abrir menu do perfil" data-testid="account-profile">
+                    {initials}
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-64">
+                  <DropdownMenuLabel>
+                    <p className="truncate text-sm font-semibold">{user.name}</p>
+                    <p className="truncate text-xs font-normal text-muted-foreground">{user.email}</p>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {ACCOUNT_MENU.map((item) => (
+                    <DropdownMenuItem key={item.path} onSelect={() => openAccountPage(item.path)} className="cursor-pointer focus:bg-muted focus:text-foreground data-[highlighted]:bg-muted data-[highlighted]:text-foreground" data-testid={`account-profile-${item.path.slice(1)}`}>
+                      <item.icon className="mr-2 h-4 w-4" />{item.label}
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={exitProfile} className="mt-1 cursor-pointer bg-primary text-primary-foreground focus:bg-primary focus:text-primary-foreground data-[highlighted]:bg-primary data-[highlighted]:text-primary-foreground" data-testid="account-header-logout">
+                    <LogOut className="mr-2 h-4 w-4" />Sair
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button type="button" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-foreground font-display text-sm font-bold text-background" aria-label="Abrir menu do perfil" data-testid="account-profile">
-                {initials}
+              <button type="button" className="grid h-12 w-12 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" aria-label="Abrir todos os serviços" data-testid="account-services-menu">
+                <Grid3X3 className="h-8 w-8" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-64">
-              <DropdownMenuLabel>
-                <p className="truncate text-sm font-semibold">{user.name}</p>
-                <p className="truncate text-xs font-normal text-muted-foreground">{user.email}</p>
-              </DropdownMenuLabel>
+            <DropdownMenuContent align="end" sideOffset={10} className="w-64 p-2" data-testid="account-services-panel">
+              <div className="flex items-center justify-between gap-2 px-2 pb-2 pt-1.5">
+                <Button asChild size="sm" className="h-8 shrink-0 rounded-md px-2 text-xs" data-testid="account-add-product">
+                  <Link to="/precos"><Plus className="h-4 w-4" />Assinar mais</Link>
+                </Button>
+                <DropdownMenuLabel className="whitespace-nowrap p-0 text-sm">Todos os serviços</DropdownMenuLabel>
+              </div>
               <DropdownMenuSeparator />
-              {ACCOUNT_MENU.map((item) => (
-                <DropdownMenuItem key={item.path} onSelect={() => openAccountPage(item.path)} className="cursor-pointer focus:bg-muted focus:text-foreground data-[highlighted]:bg-muted data-[highlighted]:text-foreground" data-testid={`account-profile-${item.path.slice(1)}`}>
-                  <item.icon className="mr-2 h-4 w-4" />{item.label}
-                </DropdownMenuItem>
-              ))}
+              {!subs ? (
+                <p className="px-3 py-6 text-center text-sm text-muted-foreground">Carregando serviços...</p>
+              ) : subs.length === 0 ? (
+                <div className="px-3 py-5 text-center">
+                  <p className="text-sm text-muted-foreground">Nenhum serviço ativo.</p>
+                  <Button asChild size="sm" className="mt-3 rounded-md">
+                    <Link to="/precos">Ver serviços</Link>
+                  </Button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-1 pt-2 sm:grid-cols-3">
+                  {subs.map((subscription) => {
+                    const ProductIcon = PRODUCT_ICONS[subscription.product_key] || Boxes;
+                    const isSelected = selectedProductKey === subscription.product_key && selectedOrganizationId === subscription.organization_id;
+                    return (
+                      <DropdownMenuItem
+                        key={`${subscription.product_key}-${subscription.organization_id}`}
+                        onSelect={() => selectProduct(subscription)}
+                        className="flex h-auto min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg px-2 py-3 text-center focus:bg-muted focus:text-foreground data-[highlighted]:bg-muted data-[highlighted]:text-foreground"
+                        data-testid={`account-service-${subscription.product_key}`}
+                      >
+                        <span className={`grid h-12 w-12 place-items-center rounded-lg ${isSelected ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}>
+                          <ProductIcon className="h-9 w-9" />
+                        </span>
+                        <span className="max-w-full text-xs font-semibold leading-tight">{subscription.product_name}</span>
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </div>
+              )}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={async () => { await logout(); navigate("/"); }} className="cursor-pointer text-destructive" data-testid="account-header-logout">
+              <DropdownMenuItem
+                onSelect={logoutFromAccount}
+                className="mt-1 cursor-pointer bg-primary text-primary-foreground focus:bg-primary focus:text-primary-foreground data-[highlighted]:bg-primary data-[highlighted]:text-primary-foreground"
+                data-testid="account-services-exit"
+              >
                 <LogOut className="mr-2 h-4 w-4" />Sair
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -248,31 +309,6 @@ export default function AccountPage() {
         </div>
       </header>
       <div className="flex min-h-[calc(100vh-4rem)] flex-col md:flex-row" data-testid="account-page">
-        <aside className="flex shrink-0 flex-col items-stretch border-b border-border bg-card md:sticky md:top-16 md:h-[calc(100dvh-4rem)] md:self-start md:flex-row md:items-start md:border-b-0 md:border-r" aria-label="Produtos ativos" data-testid="account-products-sidebar">
-          <nav className="flex w-full flex-row items-center gap-2 overflow-x-auto p-3 md:w-16 md:flex-col md:items-center md:overflow-x-visible" aria-label="Selecionar produto">
-            {!error && subs?.map((subscription) => {
-              const productId = `${subscription.product_key}-${subscription.organization_id}`;
-              const ProductIcon = PRODUCT_ICONS[subscription.product_key] || Boxes;
-              const isSelected = selectedProductKey === subscription.product_key && selectedOrganizationId === subscription.organization_id;
-              return (
-                <button
-                  key={productId}
-                  type="button"
-                  title={subscription.product_name}
-                  aria-label={`Abrir menu de ${subscription.product_name}`}
-                  aria-expanded={selectedProduct === subscription}
-                  onClick={() => {
-                    selectProduct(isSelected ? null : subscription);
-                  }}
-                  className={`grid h-11 w-11 shrink-0 place-items-center border ${isSelected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:border-primary hover:text-primary"}`}
-                  data-testid={`account-product-${subscription.product_key}`}
-                >
-                  <ProductIcon className="h-5 w-5" />
-                </button>
-              );
-            })}
-          </nav>
-        </aside>
         <main className={`min-w-0 flex-1 ${selectedProduct ? "p-0" : "px-4 py-8 sm:px-6 md:px-10 md:py-10"}`}>
           {selectedProduct ? (
             <iframe

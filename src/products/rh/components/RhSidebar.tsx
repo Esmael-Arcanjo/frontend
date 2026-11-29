@@ -8,25 +8,27 @@ const NAV: NavItem[] = [
 ];
 
 export const RhSidebar = ({ onNavigate }: { onNavigate?: () => void }) => (
-  <aside className="flex h-full w-64 flex-col border-r border-border bg-[hsl(var(--sidebar))]" data-testid="rh-sidebar">
-    <div className="flex h-16 items-center gap-3 border-b border-border px-5">
+  <aside className="flex h-full w-16 shrink-0 flex-col border-r border-border bg-[hsl(var(--sidebar))]" data-testid="rh-sidebar">
+    <div className="flex h-16 w-full items-center justify-center border-b border-border">
       <span className="grid h-9 w-9 place-items-center rounded-lg text-white" style={{ background: "#9D174D" }}>
         <UsersRound className="h-5 w-5" />
       </span>
-      <div className="leading-tight">
+      <div className="sr-only">
         <p className="font-display text-sm font-extrabold">RH</p>
         <p className="text-[11px] uppercase tracking-widest text-muted-foreground">LEAMSE</p>
       </div>
     </div>
-    <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+    <nav className="scrollbar-none w-full flex-1 space-y-2 overflow-y-auto p-2">
       {NAV.map((item) => (
         <NavLink key={item.to} to={`${BASE_PATH}${item.to}`} end={item.to === ""} onClick={onNavigate} data-testid={item.testId}
-          className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
-          <item.icon className="h-4 w-4" />
-          {item.label}
+          title={item.label}
+          aria-label={item.label}
+          className={({ isActive }) => `mx-auto flex h-11 w-11 items-center justify-center rounded-lg p-0 transition-colors ${isActive ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+          <item.icon className="h-5 w-5" />
+          <span className="sr-only">{item.label}</span>
         </NavLink>
       ))}
     </nav>
-    <p className="border-t border-border p-4 text-[11px] text-muted-foreground">{PRODUCT_NAME} · v1</p>
+    <p className="sr-only">{PRODUCT_NAME} · v1</p>
   </aside>
 );

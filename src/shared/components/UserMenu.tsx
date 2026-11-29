@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Bell, HelpCircle, MonitorSmartphone, Settings, ShieldCheck, User } from "lucide-react";
+import { Bell, HelpCircle, LogOut, MonitorSmartphone, Settings, ShieldCheck, User } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -41,8 +41,8 @@ export const UserMenu = ({ basePath, name, email, organization, onExit }: Props)
         </DropdownMenuItem>
       ))}
       <DropdownMenuSeparator />
-      <DropdownMenuItem onSelect={onExit} className="cursor-pointer" data-testid="user-menu-account">
-        <User className="mr-2 h-4 w-4" /> Voltar para minha conta
+      <DropdownMenuItem onSelect={onExit} className="mt-1 cursor-pointer bg-primary text-primary-foreground focus:bg-primary focus:text-primary-foreground data-[highlighted]:bg-primary data-[highlighted]:text-primary-foreground" data-testid="user-menu-account">
+        <LogOut className="mr-2 h-4 w-4" /> Sair
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
