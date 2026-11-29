@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { Bot, LayoutDashboard } from "lucide-react";
+import { ProductSidebarProfile } from "@/shared/components/ProductSidebarProfile";
 import { BASE_PATH, PRODUCT_NAME } from "../utils/constants";
 import type { NavItem } from "../types";
 
@@ -29,6 +30,7 @@ export const ChatbotSidebar = ({ onNavigate }: { onNavigate?: () => void }) => (
         </NavLink>
       ))}
     </nav>
+    <ProductSidebarProfile basePath={BASE_PATH} />
     <p className="sr-only">{PRODUCT_NAME} · v1</p>
   </aside>
 );

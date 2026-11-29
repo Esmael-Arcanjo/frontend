@@ -9,8 +9,8 @@ import { errMsg } from "@/shared/api/client";
 import { useAuth } from "@/shared/auth/AuthContext";
 export const safeNext = (value: string | null) => (value && value.startsWith("/") && !value.startsWith("//") ? value : "/minha-conta");
 
-const postLoginPath = (user: { is_admin?: boolean } | null | undefined, next: string) =>
-  user?.is_admin ? "/admin" : next;
+const postLoginPath = (user: { is_admin?: boolean; is_support_agent?: boolean } | null | undefined, next: string) =>
+  user?.is_admin ? "/admin" : user?.is_support_agent ? "/atendimento" : next;
 
 export default function LoginPage() {
   const { user, loading, login, loginMfa } = useAuth();
@@ -24,7 +24,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (loading || !user) return;
-    navigate(user.is_admin ? "/admin" : next, { replace: true });
+    navigate(user.is_admin ? "/admin" : user.is_support_agent ? "/atendimento" : next, { replace: true });
   }, [loading, navigate, next, user]);
 
   const submit = async (e: FormEvent) => {

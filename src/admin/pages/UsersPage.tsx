@@ -22,13 +22,13 @@ export default function UsersPage() {
   };
   return (
     <div className="space-y-6" data-testid="admin-users">
-      <PageTitle title="Usuários" subtitle={items ? `${items.length} contas` : ""} />
+      <PageTitle title="Clientes" subtitle={items ? `${items.length} contas de clientes` : ""} />
       <div className="relative"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-        <Input className="pl-9" placeholder="Buscar por nome, e-mail ou CPF/CNPJ" value={q} onChange={(e) => setQ(e.target.value)} data-testid="admin-users-search" /></div>
+        <Input className="pl-9" placeholder="Buscar cliente por nome, e-mail ou CPF/CNPJ" value={q} onChange={(e) => setQ(e.target.value)} data-testid="admin-users-search" /></div>
       {error ? <ErrorState message={error} /> : !items ? <LoadingState /> : (
         <div className="w-full overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full min-w-[720px] text-sm" data-testid="admin-users-table">
-            <thead className="border-b border-border bg-muted/50 text-left text-xs uppercase tracking-widest text-muted-foreground"><tr><th className="p-4">Usuário</th><th className="p-4">CPF/CNPJ</th><th className="p-4">Produtos</th><th className="p-4">Criado em</th><th className="p-4" /></tr></thead>
+            <thead className="border-b border-border bg-muted/50 text-left text-xs uppercase tracking-widest text-muted-foreground"><tr><th className="p-4">Cliente</th><th className="p-4">CPF/CNPJ</th><th className="p-4">Produtos</th><th className="p-4">Criado em</th><th className="p-4" /></tr></thead>
             <tbody className="divide-y divide-border">
               {items.map((u) => (
                 <tr key={u.id} data-testid={`admin-user-${u.id}`}>

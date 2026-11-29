@@ -7,10 +7,6 @@ import { SegmentsMenu } from "./nav/SegmentsMenu";
 import { SecurityMenu } from "./nav/SecurityMenu";
 import { CompanyMenu } from "./nav/CompanyMenu";
 
-const PricingLink = () => (
-  <NavLink to="/precos" className={({ isActive }) => `shrink-0 rounded-full px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:opacity-70 ${isActive ? "opacity-100" : "opacity-80"}`} data-testid="nav-pricing">Preços</NavLink>
-);
-
 export const PublicHeader = () => {
   const { user } = useAuth();
   return (
@@ -18,7 +14,7 @@ export const PublicHeader = () => {
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Logo />
         <nav className="hidden items-center gap-1 md:flex" data-testid="public-nav">
-          <ProductsMenu /><SegmentsMenu /><SecurityMenu /><CompanyMenu /><PricingLink />
+          <ProductsMenu /><SegmentsMenu /><SecurityMenu /><CompanyMenu />
         </nav>
         <div className="flex items-center gap-2">
           {user ? (

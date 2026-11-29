@@ -38,6 +38,11 @@
   }
   * { @apply border-border; }
   html, body, #root { width: 100%; min-height: 100vh; }
+  button[aria-haspopup="menu"]:focus-visible {
+    outline: 1px solid hsl(var(--muted-foreground) / 0.35);
+    outline-offset: 2px;
+  }
+  [role="menuitem"]:focus-visible { outline: none; }
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-feature-settings: "ss01", "cv11";

@@ -5,7 +5,7 @@ export type User = {
   id: string; name: string; email: string; email_verified: boolean; mfa_enabled: boolean;
   phone: string | null; locale: string; timezone: string;
   notification_prefs: { email_billing: boolean; email_security: boolean; email_product: boolean };
-  document?: string | null; is_admin?: boolean;
+  document?: string | null; is_admin?: boolean; is_support_agent?: boolean; account_type?: "customer" | "staff";
 };
 
 type LoginResult = { mfa_required: boolean; mfa_token?: string; user?: User };

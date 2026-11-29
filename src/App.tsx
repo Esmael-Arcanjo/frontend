@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, startTransition, Suspense, useEffect } from "react";
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/shared/auth/AuthContext";
@@ -24,20 +24,35 @@ import ContactPage from "@/website/pages/ContactPage";
 import TermsPage from "@/website/pages/TermsPage";
 import PrivacyPage from "@/website/pages/PrivacyPage";
 import { CookieConsent } from "@/website/components/CookieConsent";
+import { VirtualAssistant } from "@/website/components/VirtualAssistant";
+import { preloadProductAccess } from "@/shared/product/ProductAccessGuard";
 
 // Each product dashboard is an independent bundle (code-split) mounted on its own address.
-const CrmApp = lazy(() => import("@/products/crm/CrmApp"));
+const loadCrmApp = () => import("@/products/crm/CrmApp");
+const loadErpApp = () => import("@/products/erp/ErpApp");
+const loadEmailApiApp = () => import("@/products/email_api/EmailApiApp");
+const loadPaymentsApiApp = () => import("@/products/payments_api/PaymentsApiApp");
+const loadMarketplaceApp = () => import("@/products/marketplace/MarketplaceApp");
+const loadRecebimentoApp = () => import("@/products/recebimento/RecebimentoApp");
+const loadMarketingApp = () => import("@/products/marketing/MarketingApp");
+const loadChatbotApp = () => import("@/products/chatbot/ChatbotApp");
+const loadLinkBioApp = () => import("@/products/link_bio/LinkBioApp");
+const loadAssinaturaDocsApp = () => import("@/products/assinatura_docs/AssinaturaDocsApp");
+const loadRhApp = () => import("@/products/rh/RhApp");
+
+const CrmApp = lazy(loadCrmApp);
 const AdminApp = lazy(() => import("@/admin/AdminApp"));
-const ErpApp = lazy(() => import("@/products/erp/ErpApp"));
-const EmailApiApp = lazy(() => import("@/products/email_api/EmailApiApp"));
-const PaymentsApiApp = lazy(() => import("@/products/payments_api/PaymentsApiApp"));
-const MarketplaceApp = lazy(() => import("@/products/marketplace/MarketplaceApp"));
-const RecebimentoApp = lazy(() => import("@/products/recebimento/RecebimentoApp"));
-const MarketingApp = lazy(() => import("@/products/marketing/MarketingApp"));
-const ChatbotApp = lazy(() => import("@/products/chatbot/ChatbotApp"));
-const LinkBioApp = lazy(() => import("@/products/link_bio/LinkBioApp"));
-const AssinaturaDocsApp = lazy(() => import("@/products/assinatura_docs/AssinaturaDocsApp"));
-const RhApp = lazy(() => import("@/products/rh/RhApp"));
+const SupportAgentApp = lazy(() => import("@/support/SupportAgentApp"));
+const ErpApp = lazy(loadErpApp);
+const EmailApiApp = lazy(loadEmailApiApp);
+const PaymentsApiApp = lazy(loadPaymentsApiApp);
+const MarketplaceApp = lazy(loadMarketplaceApp);
+const RecebimentoApp = lazy(loadRecebimentoApp);
+const MarketingApp = lazy(loadMarketingApp);
+const ChatbotApp = lazy(loadChatbotApp);
+const LinkBioApp = lazy(loadLinkBioApp);
+const AssinaturaDocsApp = lazy(loadAssinaturaDocsApp);
+const RhApp = lazy(loadRhApp);
 const PublicBioPage = lazy(() => import("@/products/link_bio/public/PublicBioPage"));
 
 const PRODUCT_BASE_PATHS = [
@@ -54,6 +69,34 @@ const PRODUCT_BASE_PATHS = [
   "/rh",
 ];
 
+const PRODUCT_PRELOADERS: Record<string, () => Promise<unknown>> = {
+  "/crm": loadCrmApp,
+  "/erp": loadErpApp,
+  "/email-api": loadEmailApiApp,
+  "/payments-api": loadPaymentsApiApp,
+  "/marketplace": loadMarketplaceApp,
+  "/recebimento": loadRecebimentoApp,
+  "/marketing": loadMarketingApp,
+  "/chatbot": loadChatbotApp,
+  "/link-bio": loadLinkBioApp,
+  "/assinatura-documentos": loadAssinaturaDocsApp,
+  "/rh": loadRhApp,
+};
+
+const PRODUCT_KEYS: Record<string, string> = {
+  "/crm": "crm",
+  "/erp": "erp",
+  "/email-api": "email_api",
+  "/payments-api": "payments_api",
+  "/marketplace": "marketplace",
+  "/recebimento": "recebimento",
+  "/marketing": "marketing",
+  "/chatbot": "chatbot",
+  "/link-bio": "link_bio",
+  "/assinatura-documentos": "assinatura_docs",
+  "/rh": "rh",
+};
+
 const ProductFrameNavigation = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -64,13 +107,23 @@ const ProductFrameNavigation = () => {
       if (event.origin !== window.location.origin || event.source !== window.parent) return;
       const message = event.data;
       if (typeof message !== "object" || message === null || !("type" in message) || !("path" in message)) return;
-      if (message.type !== "LEAMSE_ACCOUNT_NAVIGATE" || typeof message.path !== "string") return;
+      if ((message.type !== "LEAMSE_ACCOUNT_NAVIGATE" && message.type !== "LEAMSE_PRODUCT_PREFETCH") || typeof message.path !== "string") return;
       const target = new URL(message.path, window.location.origin);
       if (target.origin !== window.location.origin) return;
-      if (!PRODUCT_BASE_PATHS.some((basePath) => target.pathname === basePath || target.pathname.startsWith(`${basePath}/`))) return;
+      const basePath = PRODUCT_BASE_PATHS.find((path) => target.pathname === path || target.pathname.startsWith(`${path}/`));
+      if (!basePath) return;
+      if (message.type === "LEAMSE_PRODUCT_PREFETCH") {
+        void Promise.all([
+          PRODUCT_PRELOADERS[basePath](),
+          preloadProductAccess(PRODUCT_KEYS[basePath]),
+        ]).catch((error: unknown) => {
+          console.error(`Failed to preload product: ${basePath}`, error);
+        });
+        return;
+      }
       const targetLocation = `${target.pathname}${target.search}${target.hash}`;
       const currentLocation = `${location.pathname}${location.search}${location.hash}`;
-      if (targetLocation !== currentLocation) navigate(targetLocation);
+      if (targetLocation !== currentLocation) startTransition(() => navigate(targetLocation));
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
@@ -108,6 +161,7 @@ export default function App() {
             <Route path="/convite" element={<AcceptInvitePage />} />
             <Route path="/minha-conta" element={<AccountPage />} />
             <Route path="/admin/*" element={<AdminApp />} />
+            <Route path="/atendimento/*" element={<SupportAgentApp />} />
             <Route path="/crm/*" element={<CrmApp />} />
             <Route path="/erp/*" element={<ErpApp />} />
             <Route path="/email-api/*" element={<EmailApiApp />} />
@@ -136,6 +190,7 @@ export default function App() {
         </Suspense>
         <Toaster richColors position="top-right" />
         <CookieConsent />
+        <VirtualAssistant />
       </AuthProvider>
     </BrowserRouter>
   );

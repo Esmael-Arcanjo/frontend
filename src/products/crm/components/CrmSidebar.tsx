@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { CalendarCheck, Contact, CreditCard, Globe, Handshake, History, LayoutDashboard, MessageCircle, Smartphone, SquareKanban, UserPlus, Users, Workflow } from "lucide-react";
+import { ProductSidebarProfile } from "@/shared/components/ProductSidebarProfile";
 import { BASE_PATH, PRODUCT_NAME } from "../utils/constants";
 import type { NavItem } from "../types";
 
@@ -46,6 +47,7 @@ export const CrmSidebar = ({ onNavigate }: { onNavigate?: () => void }) => (
       <div role="separator" aria-label="Integrações" className="mx-2 my-3 border-t border-border" />
       {INTEGRATIONS.map((item) => <Item key={item.to} item={item} onNavigate={onNavigate} />)}
     </nav>
+    <ProductSidebarProfile basePath={BASE_PATH} />
     <p className="sr-only">{PRODUCT_NAME} · v1</p>
   </aside>
 );

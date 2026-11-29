@@ -13,6 +13,33 @@ export type ProductAccess = {
 
 const Ctx = createContext<ProductAccess | null>(null);
 
+const accessCache = new Map<string, ProductAccess[]>();
+const accessRequests = new Map<string, Promise<ProductAccess[]>>();
+
+export const preloadProductAccess = (productKey: string): Promise<ProductAccess[]> => {
+  const cached = accessCache.get(productKey);
+  if (cached) return Promise.resolve(cached);
+
+  const inFlight = accessRequests.get(productKey);
+  if (inFlight) return inFlight;
+
+  const request = api.get(`/api/v1/access/${productKey}`)
+    .then(({ data }) => {
+      const contexts: ProductAccess[] = data.contexts;
+      accessCache.set(productKey, contexts);
+      return contexts;
+    })
+    .finally(() => accessRequests.delete(productKey));
+  accessRequests.set(productKey, request);
+  return request;
+};
+
+const rememberedContext = (productKey: string, contexts: ProductAccess[] | undefined) => {
+  if (!contexts) return null;
+  const remembered = contexts.find((context) => context.organization_id === localStorage.getItem(`leamse:org:${productKey}`));
+  return remembered || (contexts.length === 1 ? contexts[0] : null);
+};
+
 export const useProductContext = () => {
   const value = useContext(Ctx);
   if (!value) throw new Error("useProductContext must be used inside ProductAccessGuard");
@@ -51,24 +78,24 @@ export const ProductAccessGuard = ({ productKey, productName, children }: Props)
   const { user, loading } = useAuth();
   const location = useLocation();
   const storageKey = `leamse:org:${productKey}`;
-  const [contexts, setContexts] = useState<ProductAccess[] | null>(null);
-  const [selected, setSelected] = useState<ProductAccess | null>(null);
+  const [contexts, setContexts] = useState<ProductAccess[] | null>(() => accessCache.get(productKey) || null);
+  const [selected, setSelected] = useState<ProductAccess | null>(() => rememberedContext(productKey, accessCache.get(productKey)));
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
     setError("");
     try {
-      const { data } = await api.get(`/api/v1/access/${productKey}`);
-      const list: ProductAccess[] = data.contexts;
+      const list = await preloadProductAccess(productKey);
       setContexts(list);
-      const remembered = list.find((c) => c.organization_id === localStorage.getItem(storageKey));
-      setSelected(remembered || (list.length === 1 ? list[0] : null));
+      setSelected(rememberedContext(productKey, list));
     } catch (e) {
       setError(errMsg(e));
     }
-  }, [productKey, storageKey]);
+  }, [productKey]);
 
-  useEffect(() => { if (user) load(); }, [user, load]);
+  useEffect(() => {
+    if (user && !contexts) load();
+  }, [contexts, user, load]);
 
   if (loading) return <LoadingState />;
   if (!user) return <Navigate to={`/entrar?next=${encodeURIComponent(location.pathname)}`} replace />;
