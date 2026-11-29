@@ -2,9 +2,19 @@ import { productApi } from "@/shared/api/client";
 
 const B = "/api/v1/link_bio";
 
+export const bioPageKey = (orgId: string) => `leamse_bio_page_${orgId}`;
+
 export const bioClient = (orgId: string) => {
   const http = productApi(orgId);
+  http.interceptors.request.use((config) => {
+    const pageId = localStorage.getItem(bioPageKey(orgId));
+    if (pageId) config.headers.set("X-Bio-Page", pageId);
+    return config;
+  });
   return {
+    pages: async () => (await http.get(`${B}/pages`)).data,
+    createPage: async (body: { display_name: string; profile_type: string }) => (await http.post(`${B}/pages`, body)).data,
+    deletePage: async (id: string) => { await http.delete(`${B}/pages/${id}`); },
     meta: async () => (await http.get(`${B}/meta`)).data,
     overview: async () => (await http.get(`${B}/overview`)).data,
     page: async () => (await http.get(`${B}/page`)).data,

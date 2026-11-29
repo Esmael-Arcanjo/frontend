@@ -21,9 +21,9 @@ export default function PageEditorPage() {
   const api = useBioApi();
   const { data, error, reload, setData } = useLoad(useCallback(async () => {
     const [page, meta, links, theme] = await Promise.all([api.page(), api.meta(), api.links(), api.theme()]);
-    return { page: page as BioPage, networks: meta.networks as Record<string, string>, freeLimit: meta.is_free ? (meta.free_social_limit as number) : undefined, links: links as BioLink[], theme: theme as Theme };
+    return { page: page as BioPage, networks: meta.networks as Record<string, string>, isFree: Boolean(meta.is_free), freeLimit: meta.is_free ? (meta.free_social_limit as number) : undefined, links: links as BioLink[], theme: theme as Theme };
   }, [api]));
-  const [form, setForm] = useState({ profile_type: "person", display_name: "", title: "", description: "", location: "", show_map: true });
+  const [form, setForm] = useState({ profile_type: "person", display_name: "", title: "", description: "", location: "", show_map: true, youtube: "" });
   const [socials, setSocials] = useState<SocialDraft[]>([]);
   const [handle, setHandle] = useState("");
   const [busy, setBusy] = useState(false);
@@ -31,7 +31,7 @@ export default function PageEditorPage() {
   useEffect(() => {
     if (!data) return;
     const p = data.page;
-    setForm({ profile_type: p.profile_type, display_name: p.display_name, title: p.title || "", description: p.description || "", location: p.location || "", show_map: p.show_map });
+    setForm({ profile_type: p.profile_type, display_name: p.display_name, title: p.title || "", description: p.description || "", location: p.location || "", show_map: p.show_map, youtube: p.youtube_id ? `https://youtu.be/${p.youtube_id}` : "" });
     setSocials(p.socials.map((s) => ({ network: s.network, value: toDraft(s.url, s.network) })));
     setHandle(p.handle);
   }, [data]);
@@ -46,7 +46,7 @@ export default function PageEditorPage() {
     e.preventDefault();
     setBusy(true);
     try {
-      const p = await api.saveProfile({ ...form, title: form.title || null, description: form.description || null, location: form.location || null,
+      const p = await api.saveProfile({ ...form, title: form.title || null, description: form.description || null, location: form.location || null, youtube: form.youtube.trim() || null,
         socials: socials.filter((s) => s.value.trim()), version: page.version });
       setPage(p); toast.success("Página salva");
     } catch (err) { toast.error(errMsg(err)); } finally { setBusy(false); }
@@ -54,7 +54,8 @@ export default function PageEditorPage() {
   const saveHandle = async () => { try { setPage(await api.saveHandle(handle.trim().toLowerCase())); toast.success("Endereço atualizado"); } catch (e) { toast.error(errMsg(e)); } };
   const togglePublish = async (v: boolean) => { try { setPage(await api.publish(v)); toast.success(v ? "Página publicada" : "Página despublicada"); } catch (e) { toast.error(errMsg(e)); } };
   const preview = { ...form, profile_type: form.profile_type as "person" | "company", title: form.title || null, description: form.description || null, location: form.location || null,
-    handle: page.handle, avatar: page.avatar, socials: socials.filter((s) => s.value.trim()).map((s) => ({ network: s.network, url: "#" })),
+    handle: page.handle, avatar: page.avatar, youtube_id: /(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/.exec(form.youtube)?.[1] || null,
+    socials: socials.filter((s) => s.value.trim()).map((s) => ({ network: s.network, url: "#" })),
     links: data.links.filter((l) => l.active), theme: data.theme };
 
   return (
@@ -88,6 +89,9 @@ export default function PageEditorPage() {
               <div className="space-y-2"><Label htmlFor="bio-loc">Localização</Label>
                 <Input id="bio-loc" placeholder="Cidade, estado ou endereço" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} data-testid="bio-location-input" /></div>
               <label className="flex items-center gap-2 self-end pb-2 text-sm"><Switch checked={form.show_map} onCheckedChange={(v: boolean) => setForm({ ...form, show_map: v })} data-testid="bio-map-switch" /> Abrir no mapa ao clicar</label>
+              <div className="space-y-2 md:col-span-2"><Label htmlFor="bio-yt">Vídeo do YouTube</Label>
+                <Input id="bio-yt" disabled={data.isFree} placeholder="https://www.youtube.com/watch?v=..." value={form.youtube} onChange={(e) => setForm({ ...form, youtube: e.target.value })} data-testid="bio-youtube-input" />
+                {data.isFree && <p className="text-xs text-muted-foreground" data-testid="bio-youtube-locked">Disponível nos planos pagos. <a href="/contratar/link-bio" className="font-semibold underline">Fazer upgrade</a></p>}</div>
             </div>
             <div className="space-y-2"><Label>Redes sociais (exibidas só como ícones)</Label><SocialsEditor networks={data.networks} items={socials} onChange={setSocials} max={data.freeLimit} /></div>
             <Button type="submit" disabled={busy} className="rounded-full" data-testid="bio-profile-save">{busy ? "Salvando..." : "Salvar página"}</Button>

@@ -54,6 +54,7 @@ const LinkBioApp = lazy(loadLinkBioApp);
 const AssinaturaDocsApp = lazy(loadAssinaturaDocsApp);
 const RhApp = lazy(loadRhApp);
 const PublicBioPage = lazy(() => import("@/products/link_bio/public/PublicBioPage"));
+const ChatWidgetPage = lazy(() => import("@/products/chatbot/public/ChatWidgetPage"));
 
 const PRODUCT_BASE_PATHS = [
   "/crm",
@@ -174,6 +175,7 @@ export default function App() {
             <Route path="/assinatura-documentos/*" element={<AssinaturaDocsApp />} />
             <Route path="/rh/*" element={<RhApp />} />
             <Route path="/b/:handle" element={<PublicBioPage />} />
+            <Route path="/chat/:botId" element={<ChatWidgetPage />} />
             <Route path="/segmentos/:key" element={<SegmentPage />} />
             <Route path="/seguranca" element={<SecurityPage />} />
             <Route path="/seguranca/:topic" element={<SecurityPage />} />

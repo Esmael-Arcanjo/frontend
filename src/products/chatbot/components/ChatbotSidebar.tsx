@@ -1,11 +1,14 @@
 import { NavLink } from "react-router-dom";
-import { Bot, LayoutDashboard } from "lucide-react";
+import { Bot, Code2, LayoutDashboard, MessagesSquare, Workflow } from "lucide-react";
 import { ProductSidebarProfile } from "@/shared/components/ProductSidebarProfile";
 import { BASE_PATH, PRODUCT_NAME } from "../utils/constants";
 import type { NavItem } from "../types";
 
 const NAV: NavItem[] = [
-  { label: "Painel", to: "", icon: LayoutDashboard, testId: "chatbot-nav-dashboard" }
+  { label: "Painel", to: "", icon: LayoutDashboard, testId: "chatbot-nav-dashboard" },
+  { label: "Bots e respostas", to: "/bots", icon: Workflow, testId: "chatbot-nav-bots" },
+  { label: "Conversas", to: "/conversas", icon: MessagesSquare, testId: "chatbot-nav-conversations" },
+  { label: "Instalar no site", to: "/instalar", icon: Code2, testId: "chatbot-nav-install" }
 ];
 
 export const ChatbotSidebar = ({ onNavigate }: { onNavigate?: () => void }) => (
