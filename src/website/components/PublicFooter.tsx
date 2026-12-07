@@ -21,7 +21,7 @@ export const PublicFooter = () => (
             Cookies
           </button>
         </nav>
-        <p>© {new Date().getFullYear()} xesma.</p>
+        <p>© {new Date().getFullYear()} Xesma.</p>
       </div>
     </div>
   </footer>
