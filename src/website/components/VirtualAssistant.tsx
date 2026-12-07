@@ -139,7 +139,7 @@ export const VirtualAssistant = () => {
           <div className="flex items-center gap-3 bg-primary px-4 py-3 text-primary-foreground">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary-foreground/15"><MessageCircle className="h-5 w-5" /></span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold">Bate-papo LEAMSE</p>
+              <p className="text-sm font-semibold">Bate-papo</p>
               <p className="text-xs text-primary-foreground/80">{agents.length ? "Assistentes online" : "Nossa equipe responderá assim que estiver online"}</p>
             </div>
             <div className="flex items-start gap-1">
@@ -176,7 +176,7 @@ export const VirtualAssistant = () => {
         </section>
       )}
       <button type="button" onClick={() => setOpen((value) => !value)}
-        aria-label={open ? "Fechar bate-papo" : "Abrir bate-papo com a LEAMSE"}
+        aria-label={open ? "Fechar bate-papo" : "Abrir bate-papo"}
         aria-expanded={open} aria-controls="virtual-assistant-panel"
         className="grid h-12 w-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         data-testid="virtual-assistant-toggle">

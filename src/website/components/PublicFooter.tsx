@@ -14,14 +14,14 @@ export const PublicFooter = () => (
             className="hover:underline"
             onClick={() =>
               window.dispatchEvent(
-                new CustomEvent("leamse-open-cookie-preferences"),
+                new CustomEvent("xesma-open-cookie-preferences"),
               )
             }
           >
             Cookies
           </button>
         </nav>
-        <p>© {new Date().getFullYear()} LEAMSE GESTAO.</p>
+        <p>© {new Date().getFullYear()} xesma.</p>
       </div>
     </div>
   </footer>

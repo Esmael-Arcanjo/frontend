@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Cookie } from "lucide-react";
 
-const COOKIE_NAME = "leamse_cookie_consent";
+const COOKIE_NAME = "xesma_cookie_consent";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 const readConsent = () => {
@@ -17,7 +17,7 @@ const saveConsent = (value: "necessary" | "all") => {
   document.cookie =
     `${COOKIE_NAME}=${encodeURIComponent(value)}; Max-Age=${COOKIE_MAX_AGE}; ` +
     `Path=/; SameSite=Lax${secure}`;
-  window.dispatchEvent(new CustomEvent("leamse-cookie-consent", { detail: value }));
+  window.dispatchEvent(new CustomEvent("xesma-cookie-consent", { detail: value }));
 };
 
 export const CookieConsent = () => {
@@ -25,9 +25,9 @@ export const CookieConsent = () => {
 
   useEffect(() => {
     const handleOpen = () => setOpen(true);
-    window.addEventListener("leamse-open-cookie-preferences", handleOpen);
+    window.addEventListener("xesma-open-cookie-preferences", handleOpen);
     return () =>
-      window.removeEventListener("leamse-open-cookie-preferences", handleOpen);
+      window.removeEventListener("xesma-open-cookie-preferences", handleOpen);
   }, []);
 
   if (!open) return null;

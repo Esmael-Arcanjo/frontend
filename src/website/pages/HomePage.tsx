@@ -14,7 +14,7 @@ const Hero = () => (
       >
        O seu negócio cresce mais com {" "}
         <span className="text-primary">
-          Leamse | Soluções em Tecnologia
+          Xesma | Soluções em Tecnologia
         </span>
       </h1>
 
